@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+from decimal import Decimal, DecimalException
 
 import config
 
@@ -36,8 +37,25 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값.replace(",", ""))
-        except ValueError:
+            if 설정["이름"] == "운동기록":
+                시간값 = 원값.strip()
+
+                if 시간값.endswith("시간"):
+                    분 = Decimal(시간값[:-2].strip()) * 60
+                elif 시간값.endswith("분"):
+                    분 = Decimal(시간값[:-1].strip())
+                else:
+                    분 = Decimal(시간값)
+
+                # 유한한 정수 분만 사용한다.
+                if not 분.is_finite() or 분 != 분.to_integral_value():
+                    raise ValueError
+
+                값 = int(분)
+            else:
+                값 = int(원값.replace(",", ""))
+
+        except (ValueError, DecimalException, OverflowError):
             버림["숫자가 아님"] += 1
             continue
 
